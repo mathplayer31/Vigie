@@ -1,0 +1,66 @@
+﻿<UserControl x:Class="Vigie.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,12">
+            <ui:Button DockPanel.Dock="Right" Content="Actualiser" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="8,0,0,0" Click="Refresh_Click" />
+            <ui:Button DockPanel.Dock="Right" Content="Retirer" Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="Remove_Click"
+                       ToolTip="Retirer le programme sélectionné du démarrage" />
+            <ui:Button DockPanel.Dock="Right" Content="Propriétés" Icon="{ui:SymbolIcon Info24}" Click="Properties_Click"
+                       ToolTip="Toutes les informations du programme sélectionné (aussi : double-clic)" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Applications au démarrage" Style="{StaticResource Title}" />
+                <TextBlock Style="{StaticResource Label}" Text="Cliquez sur un statut pour activer ou désactiver, sur un en-tête pour trier. Clic droit pour l'emplacement et les propriétés." />
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid x:Name="Grid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                  HeadersVisibility="Column" GridLinesVisibility="None" CanUserReorderColumns="True"
+                  MouseDoubleClick="Properties_Click">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Ouvrir l'emplacement du fichier" Click="Open_Click" />
+                    <MenuItem Header="Propriétés" Click="Properties_Click" />
+                    <Separator />
+                    <MenuItem Header="Retirer du démarrage" Click="Remove_Click" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Nom" SortMemberPath="Name" Width="2*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="Warning16" Filled="True" Foreground="#FFD54F" Margin="6,0,0,0"
+                                               Visibility="{Binding MissingVisibility}" ToolTip="{Binding MissingText}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="*" />
+                <DataGridTemplateColumn Header="Statut" SortMemberPath="IsEnabled" Width="110">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="Transparent" Cursor="Hand" MouseLeftButtonUp="State_Click" ToolTip="{Binding EditHint}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding StateBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" FontWeight="SemiBold" TextDecorations="Underline" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="Status" Grid.Row="2" Margin="0,8,0,0" Style="{StaticResource Label}" />
+    </Grid>
+</UserControl>

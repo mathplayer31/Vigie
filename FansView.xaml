@@ -1,0 +1,156 @@
+<UserControl x:Class="Vigie.FansView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:Vigie">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <!-- Nom éditable sans cadre, comme un titre -->
+        <Style x:Key="InlineName" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="Transparent">
+                            <ScrollViewer x:Name="PART_ContentHost" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource CpuBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ItemsPanelTemplate x:Key="Tiles">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,18,12">
+            <ui:Button DockPanel.Dock="Right" Content="Tout remettre d'origine" Icon="{ui:SymbolIcon ArrowReset24}" Click="ResetAll_Click" />
+            <StackPanel>
+                <TextBlock Text="Ventilateurs" Style="{StaticResource Title}" />
+                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
+                           Text="Cliquez sur un nom pour le changer, sur ... pour le rôle ou l'identification. À la fermeture de Vigie, tout repasse d'origine. Fermez FanControl pendant l'utilisation." />
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,18,0">
+                <TextBlock x:Name="Empty" TextWrapping="Wrap" Style="{StaticResource Label}" FontSize="14" Visibility="Collapsed" Margin="0,0,0,12" />
+
+                <!-- Tuiles compactes : tous les ventilateurs visibles d'un coup -->
+                <ItemsControl x:Name="List" ItemsPanel="{StaticResource Tiles}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="250" Margin="0,0,10,10" Padding="12,10" CornerRadius="10" Opacity="{Binding Opacity}"
+                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon MoreVertical24}" Padding="4" Appearance="Transparent" BorderThickness="0" Click="FanMenu_Click" ToolTip="Rôle, identifier" />
+                                        <ui:SymbolIcon Symbol="{Binding RoleIcon}" Filled="True" FontSize="20" Foreground="{StaticResource CpuBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Style="{StaticResource InlineName}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Label}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding Subtitle}" Margin="28,0,0,6" />
+                                    <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding ChoiceKey}" />
+                                    <DockPanel Margin="0,6,0,0" Visibility="{Binding FixedVisibility}">
+                                        <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" Text="{Binding FixedPercent, StringFormat={}{0} %}" VerticalAlignment="Center" />
+                                        <Slider Minimum="{Binding MinPercent}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding FixedPercent}" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding RpmText}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding PercentText}" FontWeight="SemiBold" Foreground="{StaticResource CpuBrush}" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Label}" FontSize="11" Foreground="#FFD54F" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <DockPanel Margin="0,14,10,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <ui:Button Content="Nouvelle courbe" Icon="{ui:SymbolIcon Add24}" Click="AddGraph_Click" />
+                        <ui:Button Content="Nouveau mix" Icon="{ui:SymbolIcon Add24}" Margin="8,0,0,0" Click="AddMix_Click" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Courbes" Style="{StaticResource Title}" />
+                        <TextBlock Style="{StaticResource Label}" Text="Cliquez sur une courbe pour la modifier. Une courbe peut piloter plusieurs ventilateurs." />
+                    </StackPanel>
+                </DockPanel>
+
+                <ItemsControl x:Name="CurveList" ItemsPanel="{StaticResource Tiles}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Tile" Width="250" Margin="0,0,10,10" Padding="12,10" CornerRadius="10" Cursor="Hand" BorderThickness="1"
+                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    MouseLeftButtonUp="Curve_Click">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" Foreground="{StaticResource CpuBrush}" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding KindText}" Style="{StaticResource Label}" FontSize="11" Margin="28,0,0,6" />
+                                    <TextBlock Text="{Binding SourceText}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SourceText}" />
+                                    <TextBlock Text="{Binding ValueText}" FontWeight="SemiBold" Foreground="{StaticResource CpuBrush}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                    <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource CpuBrush}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Édition de la courbe sélectionnée -->
+                <Border x:Name="Editor" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,0,10,12">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="Fermer" Icon="{ui:SymbolIcon Dismiss24}" Margin="8,0,0,0" Click="CloseEditor_Click" />
+                            <ui:Button DockPanel.Dock="Right" Content="Supprimer" Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="DeleteCurve_Click" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding ValueText}" FontWeight="SemiBold" Foreground="{StaticResource CpuBrush}" VerticalAlignment="Center" Margin="8,0" />
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Style="{StaticResource InlineName}" FontSize="18" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding GraphVisibility}" Margin="0,10,0,0">
+                            <DockPanel>
+                                <TextBlock Text="Sonde" Style="{StaticResource Label}" Width="90" VerticalAlignment="Center" />
+                                <ComboBox ItemsSource="{Binding Sources}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SourceId}" />
+                            </DockPanel>
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBlock Text="Hystérésis" Style="{StaticResource Label}" Width="90" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Hysteresis, StringFormat={}{0} °C}" />
+                                <Slider Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Hysteresis}" />
+                            </DockPanel>
+                            <local:CurveEditor Height="220" Margin="0,8,0,0" Config="{Binding C}" Current="{Binding CurrentTemp}" Changed="Curve_Changed" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding MixVisibility}" Margin="0,10,0,0">
+                            <TextBlock Text="Prend la plus haute valeur parmi :" Style="{StaticResource Label}" />
+                            <ItemsControl ItemsSource="{Binding MixItems}" ItemsPanel="{StaticResource Tiles}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Target.Name}" IsChecked="{Binding IsChecked}" Margin="0,4,16,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
