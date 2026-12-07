@@ -26,8 +26,8 @@ static class SelfTest
         Check(DiskUsage.Classify(@"C:\", "notes.bin") == DiskUsage.Other, "espace : autre");
         Check(StartupView.ApprovedValue(true, DateTime.Now)[0] == 2 && StartupView.ApprovedValue(false, DateTime.Now)[0] == 3, "démarrage : octet activé / désactivé");
 
-        Check(GpuOc.ClampCore(500) == GpuOc.CoreMax && GpuOc.ClampCore(-999) == GpuOc.CoreMin, "borne core");
-        Check(GpuOc.ClampMem(5000) == GpuOc.MemMax && GpuOc.ClampMem(-5000) == GpuOc.MemMin, "borne mémoire");
+        var range = new OcRange(-1000, 1500, 100);
+        Check(range.Clamp(9999) == 1500 && range.Clamp(-9999) == -1000 && range.Clamp(42) == 42, "OC : bornes du pilote");
 
         Check(Fmt.Bytes(1536) == $"{1.5:0.0} Ko", "format octets");
 
