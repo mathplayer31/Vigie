@@ -9,7 +9,7 @@ static class FanService
     public const string GpuId = "gpu";
 
     /// <summary>GPU pilotable (ouvert par l'onglet Overclocking GPU, en admin uniquement).</summary>
-    public static volatile GpuOc? Gpu;
+    public static volatile IGpuOc? Gpu;
     /// <summary>Dernière valeur de chaque courbe (%), pour l'affichage.</summary>
     public static volatile IReadOnlyDictionary<string, double> Values = new Dictionary<string, double>();
     /// <summary>Ventilateurs forcés à 100 % jusqu'à l'heure indiquée (bouton Identifier).</summary>

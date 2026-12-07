@@ -74,6 +74,8 @@ sealed class AppSettings
 
     public List<GpuProfile> GpuProfiles { get; set; } = new();
     public FanConfig GpuFan { get; set; } = new();
+    /// <summary>Avertissement de l'onglet Overclocking accepté une fois pour toutes.</summary>
+    public bool OcWarningAccepted { get; set; }
     /// <summary>Ventilateurs carte mère, par identifiant du capteur Control.</summary>
     public Dictionary<string, FanConfig> Fans { get; set; } = new();
     /// <summary>Remplacée en bloc à chaque modification (lecture sans verrou par le thread d'échantillonnage).</summary>

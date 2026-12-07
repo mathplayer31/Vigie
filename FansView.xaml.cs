@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -87,9 +87,9 @@ sealed class FanVm : Observable
     public bool IsGpu { get; init; }
     public int MinPercent { get; init; }
 
-    public string Name { get => Config.Name ?? (IsGpu ? Header.Replace("NVIDIA GeForce ", "") : Header); set { Config.Name = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); Save(); Raise(nameof(Name)); } }
+    public string Name { get => Config.Name ?? (IsGpu ? Header.Replace("NVIDIA GeForce ", "").Replace("AMD Radeon ", "Radeon ") : Header); set { Config.Name = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); Save(); Raise(nameof(Name)); } }
     public FanRole Role { get => Config.Role; set { Config.Role = value; Save(); Raise(nameof(Role)); Raise(nameof(RoleIcon)); Raise(nameof(Subtitle)); } }
-    public string Subtitle => IsGpu ? "Ventilateurs de la carte graphique (pilote NVIDIA)"
+    public string Subtitle => IsGpu ? "Ventilateurs de la carte graphique (pilote)"
         : Config.Role == FanRole.NonDefini ? $"Prise {Header}" : (int)Config.Role < RoleNames.Length ? $"{RoleNames[(int)Config.Role]}, prise {Header}" : $"Prise {Header}";
     public SymbolRegular RoleIcon => IsGpu ? SymbolRegular.Games24 : Config.Role switch
     {
@@ -176,8 +176,8 @@ public partial class FansView : UserControl
             float? pct;
             if (f.IsGpu)
             {
-                rpms = s.Sensors.Where(x => x.HwType == HardwareType.GpuNvidia && x.Type == SensorType.Fan).Select(x => x.Value ?? 0).ToList();
-                pct = s.Sensors.FirstOrDefault(x => x.HwType == HardwareType.GpuNvidia && x.Type == SensorType.Control)?.Value;
+                rpms = s.Sensors.Where(x => x.HwType is HardwareType.GpuNvidia or HardwareType.GpuAmd && x.Type == SensorType.Fan).Select(x => x.Value ?? 0).ToList();
+                pct = s.Sensors.FirstOrDefault(x => x.HwType is HardwareType.GpuNvidia or HardwareType.GpuAmd && x.Type == SensorType.Control)?.Value;
             }
             else
             {

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Vigie.GpuView"
+<UserControl x:Class="Vigie.GpuView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -13,12 +13,27 @@
                 </StackPanel>
                 <StackPanel>
                     <TextBlock x:Name="GpuName" Text="GPU" Style="{StaticResource Title}" FontSize="18" />
-                    <TextBlock x:Name="Status" Style="{StaticResource Label}" Text="Connexion à NVAPI..." TextWrapping="Wrap" />
+                    <TextBlock x:Name="Status" Style="{StaticResource Label}" Text="Connexion au pilote de la carte graphique..." TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Première visite : l'overclocking reste masqué tant que l'avertissement n'est pas accepté -->
+        <Border x:Name="Warning" DockPanel.Dock="Top" Style="{StaticResource Card}" BorderBrush="#FFD54F" BorderThickness="1" Visibility="Collapsed">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <ui:SymbolIcon Symbol="Warning24" Filled="True" Foreground="#FFD54F" FontSize="24" Margin="0,0,10,0" />
+                    <TextBlock Text="Avant d'overclocker" Style="{StaticResource Title}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" LineHeight="20"
+                           Text="Vigie laisse aller jusqu'aux limites du pilote, sans bornes de sécurité supplémentaires. Des réglages trop hauts peuvent provoquer artefacts, plantages du pilote ou du jeu, écran noir, et à la longue user la carte. Les garanties de certains fabricants ne couvrent pas l'overclocking." />
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource Label}" Margin="0,8,0,0" LineHeight="18"
+                           Text="Restez près du trait vert « recommandé », montez par petits pas et testez chaque palier. Rien n'est appliqué sans clic sur « Appliquer », et tout redevient d'usine au redémarrage du PC ou avec « Réinitialiser par défaut »." />
+                <ui:Button Content="J'ai compris, accéder à l'overclocking" Appearance="Primary" Icon="{ui:SymbolIcon Checkmark24}" Margin="0,14,0,0" Click="AcceptWarning_Click" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="Main" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,0,18,0">
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
@@ -48,7 +63,7 @@
                     <StackPanel>
                         <TextBlock Text="Fréquences et puissance" Style="{StaticResource Title}" />
                         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,2,0,12"
-                                   Text="Décalages appliqués à l'état P0. Bornes de sécurité de Vigie : core -200 à +200 MHz, mémoire -500 à +1000 MHz. Montez par petits pas et testez la stabilité. En cas d'artefacts ou de plantage, cliquez sur « Réinitialiser par défaut »." />
+                                   Text="Décalages par rapport aux fréquences d'usine, jusqu'aux bornes du pilote. Le trait vert marque un réglage prudent (cliquez dessus pour y aller). Montez par petits pas et testez la stabilité ; en cas d'artefacts ou de plantage, cliquez sur « Réinitialiser par défaut »." />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200" />
@@ -61,13 +76,13 @@
                                 <RowDefinition Height="44" />
                             </Grid.RowDefinitions>
                             <TextBlock Text="Fréquence core (MHz)" VerticalAlignment="Center" />
-                            <Slider x:Name="CoreSlider" Grid.Column="1" VerticalAlignment="Center" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed" />
+                            <Grid Grid.Column="1"><Slider x:Name="CoreSlider" VerticalAlignment="Center" ValueChanged="Slider_Changed" SizeChanged="Slider_SizeChanged" /><Canvas x:Name="CoreMark" VerticalAlignment="Bottom" Height="8" /></Grid>
                             <TextBlock x:Name="CoreText" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold" />
                             <TextBlock Grid.Row="1" Text="Fréquence mémoire (MHz)" VerticalAlignment="Center" />
-                            <Slider x:Name="MemSlider" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed" />
+                            <Grid Grid.Row="1" Grid.Column="1"><Slider x:Name="MemSlider" VerticalAlignment="Center" ValueChanged="Slider_Changed" SizeChanged="Slider_SizeChanged" /><Canvas x:Name="MemMark" VerticalAlignment="Bottom" Height="8" /></Grid>
                             <TextBlock x:Name="MemText" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold" />
                             <TextBlock Grid.Row="2" Text="Power limit (%)" VerticalAlignment="Center" />
-                            <Slider x:Name="PowerSlider" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed" />
+                            <Grid Grid.Row="2" Grid.Column="1"><Slider x:Name="PowerSlider" VerticalAlignment="Center" ValueChanged="Slider_Changed" SizeChanged="Slider_SizeChanged" /><Canvas x:Name="PowerMark" VerticalAlignment="Bottom" Height="8" /></Grid>
                             <TextBlock x:Name="PowerText" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold" />
                         </Grid>
                     </StackPanel>

@@ -9,7 +9,7 @@ Gestionnaire des tâches pour Windows 10 et 11, pensé pour les PC de jeu : proc
 - **Capteurs** : températures, fréquences, puissances, charges et tensions de tous les composants.
 - **Disques** : santé et attributs SMART façon CrystalDiskInfo, répartition de l'espace par catégorie.
 - **Ventilateurs** : courbes personnalisées (graphique, mix, hystérésis), noms et rôles, bouton d'identification.
-- **Overclocking GPU** : NVIDIA (fréquences, mémoire, limite de puissance, ventilateurs).
+- **Overclocking GPU** : NVIDIA et AMD Radeon RX 5000 ou plus récentes (fréquences, mémoire, limite de puissance, ventilateurs), jusqu'aux bornes du pilote, avec un repère recommandé sur chaque réglage. La partie AMD n'a pas encore été testée sur une vraie carte.
 - **Démarrage** : activer, désactiver ou retirer les applications lancées au démarrage.
 - **Remplacer le Gestionnaire des tâches** (optionnel) : clic droit sur la barre des tâches et Ctrl+Maj+Échap ouvrent Vigie, le Gestionnaire Windows reste accessible.
 
@@ -36,7 +36,7 @@ Tests intégrés : `Vigie.exe --selftest` (code de sortie 0 si tout passe).
 
 ## Bibliothèques
 
-[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0), [NvAPIWrapper](https://github.com/falahati/NvAPIWrapper) (LGPL-3.0), [WPF-UI](https://github.com/lepoco/wpfui) (MIT), [TraceEvent](https://github.com/microsoft/perfview) (MIT).
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0), [NvAPIWrapper](https://github.com/falahati/NvAPIWrapper) (LGPL-3.0), [WPF-UI](https://github.com/lepoco/wpfui) (MIT), [TraceEvent](https://github.com/microsoft/perfview) (MIT). L'overclocking AMD passe par la bibliothèque ADL livrée avec le pilote AMD.
 
 ## Licence
 
