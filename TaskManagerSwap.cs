@@ -33,16 +33,34 @@ static class TaskManagerSwap
         else k.DeleteValue("Debugger", false);
     }
 
-    /// <summary>Met la copie fixe à jour depuis l'exe en cours (sauf si on tourne déjà depuis elle). Renvoie false si elle est verrouillée.</summary>
+    /// <summary>
+    /// Met la copie fixe à jour depuis l'exe en cours s'il est plus récent (jamais de retour en arrière).
+    /// Si l'ancienne copie tourne, elle est renommée (Windows l'autorise pour un exe en cours) puis remplacée. false = échec.
+    /// </summary>
     internal static bool Install()
     {
         var src = Environment.ProcessPath!;
         if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(Installed), StringComparison.OrdinalIgnoreCase)) return true;
         var s = new FileInfo(src); var d = new FileInfo(Installed);
-        if (d.Exists && d.Length == s.Length && d.LastWriteTimeUtc == s.LastWriteTimeUtc) return true;
-        Directory.CreateDirectory(d.DirectoryName!);
-        try { File.Copy(src, Installed, true); return true; }
-        catch (IOException) { return false; } // copie en cours d'exécution : on réessaiera au prochain lancement
+        var old = Path.ChangeExtension(Installed, ".old.exe");
+        try
+        {
+            if (File.Exists(old)) File.Delete(old); // ancienne version fermée depuis : on fait le ménage
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // encore en cours d'exécution
+        if (d.Exists && s.LastWriteTimeUtc <= d.LastWriteTimeUtc) return true;
+        try
+        {
+            Directory.CreateDirectory(d.DirectoryName!);
+            try { File.Copy(src, Installed, true); }
+            catch (IOException) when (d.Exists && !File.Exists(old))
+            {
+                File.Move(Installed, old); // l'ancienne copie tourne : elle continue depuis son nouveau nom
+                File.Copy(src, Installed, true);
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>Au démarrage, si le remplacement est actif : garde la copie fixe à jour et, en admin, répare une clé qui pointe ailleurs (ancien exe déplacé).</summary>
