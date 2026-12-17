@@ -21,6 +21,8 @@ public partial class App : Application
         int r = Array.IndexOf(e.Args, "--relaunch");
         if (r >= 0 && r + 1 < e.Args.Length && int.TryParse(e.Args[r + 1], out var oldPid))
             try { using var old = Process.GetProcessById(oldPid); old.WaitForExit(10000); } catch (ArgumentException) { }
+        // Admin par défaut : la tâche planifiée relance Vigie élevé (avant le verrou d'instance unique, que la nouvelle instance doit prendre)
+        if (!e.Args.Contains("--snap") && AutoElevate.Relay()) { Environment.Exit(0); return; }
         if (!e.Args.Contains("--snap") && !IsFirstInstance()) { Environment.Exit(0); return; }
         if (!e.Args.Contains("--snap")) TaskManagerSwap.Refresh();
         Sampler = new Sampler();

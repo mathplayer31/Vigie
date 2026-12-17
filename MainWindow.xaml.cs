@@ -46,8 +46,21 @@ public partial class MainWindow : FluentWindow
 
     void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Nav.SelectedItem is not Page p) return;
-        Host.Content = p.View ??= p.Create();
+        if (Nav.SelectedItem is Page p) Show(p.View ??= p.Create());
+    }
+
+    UIElement? _settings;
+
+    void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        Nav.SelectedIndex = -1; // aucun onglet surligné
+        Show(_settings ??= new SettingsView());
+    }
+
+    void Show(UIElement view)
+    {
+        if (Host.Content == view) return;
+        Host.Content = view;
         // Fondu + glissement court à chaque changement d'onglet
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         Host.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
@@ -117,7 +130,8 @@ public partial class MainWindow : FluentWindow
         int snap = Array.IndexOf(args, "--snap");
         if (snap < 0 || snap + 1 >= args.Length) return;
         int page = Array.IndexOf(args, "--page");
-        if (page >= 0 && page + 1 < args.Length) Nav.SelectedItem = _pages.FirstOrDefault(p => p.Title == args[page + 1]) ?? _pages[0];
+        if (page >= 0 && page + 1 < args.Length && args[page + 1] == "Réglages") Settings_Click(this, null!);
+        else if (page >= 0 && page + 1 < args.Length) Nav.SelectedItem = _pages.FirstOrDefault(p => p.Title == args[page + 1]) ?? _pages[0];
         ((Panel)Content).Background = new SolidColorBrush(Color.FromRgb(32, 32, 32));
         if (args.Contains("--sidebar")) Sidebar_MouseEnter(this, null!);
         int w = Array.IndexOf(args, "--wait"); // délai avant capture, en secondes (défaut 8)

@@ -11,7 +11,7 @@ Gestionnaire des tâches pour Windows 10 et 11, pensé pour les PC de jeu : proc
 - **Ventilateurs** : courbes personnalisées (graphique, mix, hystérésis), noms et rôles, bouton d'identification.
 - **Overclocking GPU** : NVIDIA et AMD Radeon RX 5000 ou plus récentes (fréquences, mémoire, limite de puissance, ventilateurs), jusqu'aux bornes du pilote, avec un repère recommandé sur chaque réglage. La partie AMD n'a pas encore été testée sur une vraie carte.
 - **Démarrage** : activer, désactiver ou retirer les applications lancées au démarrage.
-- **Remplacer le Gestionnaire des tâches** (optionnel) : clic droit sur la barre des tâches et Ctrl+Maj+Échap ouvrent Vigie, le Gestionnaire Windows reste accessible.
+- **Réglages** (bouton en bas à gauche) : toujours ouvrir Vigie en administrateur sans la demande de Windows, et remplacer le Gestionnaire des tâches (clic droit sur la barre des tâches et Ctrl+Maj+Échap ouvrent Vigie, le Gestionnaire Windows reste accessible).
 
 ## Installation
 
