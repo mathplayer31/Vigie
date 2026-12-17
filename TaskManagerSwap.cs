@@ -34,7 +34,7 @@ static class TaskManagerSwap
     }
 
     /// <summary>Met la copie fixe à jour depuis l'exe en cours (sauf si on tourne déjà depuis elle). Renvoie false si elle est verrouillée.</summary>
-    static bool Install()
+    internal static bool Install()
     {
         var src = Environment.ProcessPath!;
         if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(Installed), StringComparison.OrdinalIgnoreCase)) return true;

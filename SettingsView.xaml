@@ -1,0 +1,38 @@
+<UserControl x:Class="Vigie.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,18,0">
+            <TextBlock Text="Réglages" Style="{StaticResource Title}" />
+            <TextBlock x:Name="AdminHint" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,2,0,12"
+                       Text="Ces réglages modifient Windows : relancez Vigie en administrateur pour les changer." />
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <ui:ToggleSwitch x:Name="AdminSwitch" DockPanel.Dock="Right" VerticalAlignment="Center" Click="Admin_Click" />
+                    <ui:SymbolIcon Symbol="ShieldKeyhole24" FontSize="24" Foreground="{StaticResource CpuBrush}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Toujours ouvrir en administrateur" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
+                                   Text="Toutes les fonctions à chaque ouverture (températures CPU, ventilateurs, overclocking), sans la demande de Windows. Passe par une tâche planifiée « Vigie (administrateur) »." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <ui:ToggleSwitch x:Name="ReplaceSwitch" DockPanel.Dock="Right" VerticalAlignment="Center" Click="Replace_Click" />
+                    <ui:SymbolIcon Symbol="AppsList24" FontSize="24" Foreground="{StaticResource CpuBrush}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Remplacer le Gestionnaire des tâches" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
+                                   Text="Clic droit sur la barre des tâches et Ctrl+Maj+Échap ouvrent Vigie. Le bouton « Gestionnaire Windows » de l'onglet Processus ouvre toujours l'original." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock x:Name="InstallPath" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

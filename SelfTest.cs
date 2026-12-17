@@ -26,6 +26,9 @@ static class SelfTest
         Check(DiskUsage.Classify(@"C:\", "notes.bin") == DiskUsage.Other, "espace : autre");
         Check(StartupView.ApprovedValue(true, DateTime.Now)[0] == 2 && StartupView.ApprovedValue(false, DateTime.Now)[0] == 3, "démarrage : octet activé / désactivé");
 
+        var task = System.Xml.Linq.XDocument.Parse(AutoElevate.TaskXml(@"C:\A & B\Vigie.exe", @"PC\moi")).ToString();
+        Check(task.Contains("HighestAvailable") && task.Contains("PT0S") && task.Contains(@"C:\A &amp; B\Vigie.exe"), "admin auto : tâche planifiée valide");
+
         var range = new OcRange(-1000, 1500, 100);
         Check(range.Clamp(9999) == 1500 && range.Clamp(-9999) == -1000 && range.Clamp(42) == 42, "OC : bornes du pilote");
 

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
@@ -105,11 +105,6 @@ public partial class ProcessesView : UserControl
         PriorityBox.ItemsSource = Priorities.Select(p => p.Name).ToList();
         Grid.ItemsSource = _rows;
         Grid.Columns[2].SortDirection = ListSortDirection.Descending;
-        ReplaceSwitch.IsChecked = TaskManagerSwap.IsReplaced;
-        ReplaceSwitch.IsEnabled = Sampler.IsAdmin;
-        ReplaceSwitch.ToolTip = Sampler.IsAdmin
-            ? "Clic droit sur la barre des tâches et Ctrl+Maj+Échap ouvrent Vigie (copie installée dans %LocalAppData%\\Vigie)."
-            : "Droits administrateur requis pour changer ce réglage (bouton « Relancer en admin »).";
         _cpuHead = Header(CpuCol, "Processeur");
         _memHead = Header(MemCol, "Mémoire");
         _diskHead = Header(DiskCol, "Disque");
@@ -293,25 +288,6 @@ public partial class ProcessesView : UserControl
     }
 
     void OpenWindowsTaskManager_Click(object sender, RoutedEventArgs e) => TaskManagerSwap.OpenReal();
-
-    async void Replace_Click(object sender, RoutedEventArgs e)
-    {
-        bool on = ReplaceSwitch.IsChecked == true;
-        try { TaskManagerSwap.Set(on); }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            ReplaceSwitch.IsChecked = !on;
-            await new Wpf.Ui.Controls.MessageBox { Title = "Impossible de modifier", Content = ex.Message, CloseButtonText = "OK" }.ShowDialogAsync();
-            return;
-        }
-        if (on)
-            await new Wpf.Ui.Controls.MessageBox
-            {
-                Title = "Vigie remplace le Gestionnaire des tâches",
-                Content = $"Clic droit sur la barre des tâches > Gestionnaire des tâches, et Ctrl+Maj+Échap, ouvrent maintenant la copie de Vigie installée ici :\n{TaskManagerSwap.Installed}\n\nVous pouvez déplacer ou supprimer l'exe d'origine. Lancer une version plus récente de Vigie met cette copie à jour. Le bouton « Gestionnaire Windows » ouvre toujours l'original.",
-                CloseButtonText = "OK",
-            }.ShowDialogAsync();
-    }
 
     void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
